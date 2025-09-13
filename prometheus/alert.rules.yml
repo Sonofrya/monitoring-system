@@ -1,0 +1,108 @@
+groups:
+- name: system_alerts
+  rules:
+  - alert: HighCpuUsage
+    expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100) > 90
+    for: 5m
+    labels:
+      severity: critical
+    annotations:
+      summary: "High CPU usage on {{ $labels.instance }}"
+      description: "CPU usage is {{ $value }}%"
+
+  - alert: HighMemoryUsage
+    expr: (node_memory_MemTotal_bytes - node_memory_MemFree_bytes) / node_memory_MemTotal_bytes * 100 > 90
+    for: 5m
+    labels:
+      severity: critical
+    annotations:
+      summary: "High memory usage on {{ $labels.instance }}"
+      description: "Memory usage is {{ $value }}%"
+
+  - alert: DiskSpaceLow
+    expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100 < 15
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Low disk space on {{ $labels.instance }}"
+      description: "Disk space is {{ $value }}% free on {{ $labels.mountpoint }}"
+
+  - alert: DiskSpaceWarning
+    expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100 < 25
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Disk space warning on {{ $labels.instance }}"
+      description: "Disk space is {{ $value }}% free on {{ $labels.mountpoint }}"
+
+- name: service_alerts
+  rules:
+  - alert: ServiceDown
+    expr: up == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Service {{ $labels.job }} is down on {{ $labels.instance }}"
+      description: "Service {{ $labels.job }} has been down for more than 1 minute"
+
+  - alert: PrometheusDown
+    expr: up{job="prometheus"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Prometheus is down"
+      description: "Prometheus server is not responding"
+
+  - alert: AlertmanagerDown
+    expr: up{job="alertmanager"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Alertmanager is down"
+      description: "Alertmanager server is not responding"
+
+- name: network_alerts
+  rules:
+  - alert: HighNetworkTraffic
+    expr: rate(node_network_receive_bytes_total[5m]) > 100000000
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High network traffic on {{ $labels.instance }}"
+      description: "Network receive rate is {{ $value }} bytes/sec"
+
+- name: blackbox_alerts
+  rules:
+  - alert: ServiceDown
+    expr: probe_success == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Service {{ $labels.instance }} is down"
+      description: "Service {{ $labels.instance }} has been down for more than 1 minute"
+
+  - alert: ServiceSlow
+    expr: probe_duration_seconds > 5
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Service {{ $labels.instance }} is slow"
+      description: "Service {{ $labels.instance }} response time is {{ $value }} seconds"
+
+  - alert: HTTPStatusNotOK
+    expr: probe_http_status_code != 200
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      summary: "HTTP status not OK for {{ $labels.instance }}"
+      description: "HTTP status code is {{ $value }} for {{ $labels.instance }}"
+

@@ -1,0 +1,4 @@
+flask
+aiogram
+requests
+prometheus-client
