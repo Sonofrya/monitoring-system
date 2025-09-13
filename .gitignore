@@ -20,6 +20,13 @@ alertmanager/data/
 .DS_Store
 Thumbs.db
 
+# Executable files (too large for GitHub)
+*.exe
+prometheus/prometheus.exe
+prometheus/promtool.exe
+alertmanager/alertmanager.exe
+alertmanager/amtool.exe
+
 # Python
 __pycache__/
 *.py[cod]
